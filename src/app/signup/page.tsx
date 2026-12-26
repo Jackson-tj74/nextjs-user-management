@@ -2,26 +2,32 @@
 import Link from "next/link";
 import axios from "axios";
 import React,{useState} from "react";
-import toast from "react-hot-toast";
+import {toast} from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function Sinup() {
 
+    const router = useRouter();
 
     const [user,setUser] = useState({username:"",email:"",password:""})
-    const [loading,setLoading] = useState(false)
+    const [isLoading,setIsLoading] = useState(false)
 
-    async function login (){
+    async function singup (){
         try {
-            setLoading(true);
+            setIsLoading(true);
             const response = await axios.post("/api/users/signup",user)
+            router.push("/login")
             console.log(user)
             console.log(response.data)
-            toast.error(response.data.message)
-            setLoading(false);
+            toast.success(response.data.message || "SuginUp succefully")
+            
         } catch (error:any) {
-            setLoading(false)
+            
+            const errorMessage = error.response?.data?.message || error.message || "Signup failed"
             console.log("Failed to send"),
-            toast.error(error.message)
+            toast.error(errorMessage);
+        }finally{
+            setIsLoading(false)
         }
     }
 
@@ -29,7 +35,7 @@ export default function Sinup() {
     return (
         <div className=" justify-center items-center h-screen flex flex-col gap-4 border border-gray-700 rounded ">
            
-            <h1 className="text-2xl font-bold m-4">{loading ? "Loading..." : "SuginUp"}</h1>
+            <h1 className="text-2xl font-bold m-4">{isLoading ? "Loading..." : "SuginUp"}</h1>
             <input type="text" 
             placeholder="Username"
             value={user.username} 
@@ -51,7 +57,7 @@ export default function Sinup() {
             className="border border-gray-300 rounded px-4 py-2 mb-4 w-[500px]"
              />
 
-            <button onClick={login} className="bg-blue-500 text-white rounded px-4 py-2">Signup</button>
+            <button onClick={singup} className="bg-blue-500 text-white rounded px-4 py-2">Signup</button>
             <Link href="/login" className="block py-2 px-3 text-gray-700 hover:bg-gray-100 hover:dark:bg-gray-700 md:dark:hover:text-white">Already have an account? Login</Link>
             
         </div>
